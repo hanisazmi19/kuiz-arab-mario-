@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة ماريو التعليمية - المشتقات الصرفية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Amiri Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Amiri', serif;
+            background-color: #5c94fc;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        canvas {
+            image-rendering: pixelated;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to bottom, #5c94fc 0%, #5c94fc 70%, #b8fcff 100%);
+        }
+        .btn-mario {
+            background-color: #e52521;
+            border-bottom: 6px solid #b31010;
+            color: white;
+            text-shadow: 2px 2px 0px #000;
+            box-shadow: inset -4px -4px 0px #800a0a, inset 4px 4px 0px #ff6b6b, 0 6px 10px rgba(0,0,0,0.4);
+            transition: all 0.1s ease;
+        }
+        .btn-mario:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+            box-shadow: inset -4px -4px 0px #800a0a, inset 4px 4px 0px #ff6b6b, 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .btn-green {
+            background-color: #43a047;
+            border-bottom: 6px solid #2e7d32;
+            color: white;
+            text-shadow: 2px 2px 0px #000;
+            box-shadow: inset -4px -4px 0px #1b5e20, inset 4px 4px 0px #81c784, 0 6px 10px rgba(0,0,0,0.4);
+            transition: all 0.1s ease;
+        }
+        .btn-green:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+            box-shadow: inset -4px -4px 0px #1b5e20, inset 4px 4px 0px #81c784, 0 2px 4px rgba(0,0,0,0.4);
+        }
+        /* Mobile Touch Controls styling */
+        .touch-button {
+            background: rgba(255, 255, 255, 0.25);
+            border: 3px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
+            user-select: none;
+            touch-action: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .touch-button:active {
+            background: rgba(229, 37, 33, 0.7);
+            transform: scale(0.9);
+        }
+        /* Pixel art brick border pattern for modals */
+        .mario-border {
+            border: 8px solid #f7d070;
+            outline: 6px solid #8a4500;
+            background: #ab5200;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col items-center justify-center relative">
+
+    <!-- Screen Orientation Warning -->
+    <div id="orientation-warning" class="hidden fixed inset-0 bg-[#5c94fc] z-50 flex flex-col items-center justify-center p-6 text-center text-white">
+        <div class="text-6xl mb-4">📱 ↪ 🖥️</div>
+        <h2 class="text-3xl font-bold mb-2">يرجى تدوير الهاتف إلى الوضع الأفقي</h2>
+        <p class="text-lg">للحصول على أفضل تجربة لعب ممتعة وسلسة، يرجى تمكين التدوير التلقائي واستخدام الوضع الأفقي.</p>
+    </div>
+
+    <!-- MAIN START SCREEN -->
+    <div id="start-screen" class="absolute inset-0 bg-gradient-to-b from-[#5c94fc] to-[#b8fcff] z-40 flex flex-col items-center justify-between p-6">
+        <!-- Floating retro clouds behind start screen -->
+        <div class="absolute w-full h-full overflow-hidden pointer-events-none top-0 left-0">
+            <div class="absolute bg-white/70 w-32 h-12 rounded-full top-20 left-10 blur-[1px]"></div>
+            <div class="absolute bg-white/70 w-44 h-16 rounded-full top-44 right-20 blur-[1px]"></div>
+            <div class="absolute bg-white/50 w-24 h-10 rounded-full bottom-32 left-1/3 blur-[1px]"></div>
+        </div>
+
+        <div class="z-10 text-center mt-8">
+            <h1 class="text-6xl md:text-8xl font-bold text-white drop-shadow-[0_5px_5px_rgba(0,0,0,0.6)] mb-2 tracking-wider">سوبر ماريو التعليمي</h1>
+            <h2 class="text-3xl md:text-5xl font-bold text-yellow-300 drop-shadow-[0_3px_3px_rgba(0,0,0,0.6)]">الْمُشْتَقَّاتُ الصَّرْفِيَّةُ</h2>
+            <p class="text-white/90 text-lg md:text-xl mt-4 bg-black/30 px-6 py-2 rounded-full inline-block">اسم الفاعل • صيغ المبالغة • الصفة المشبهة</p>
+        </div>
+
+        <div class="z-10 flex flex-col items-center gap-6 mb-8 max-w-lg text-center bg-white/90 p-6 rounded-3xl shadow-2xl border-4 border-yellow-400">
+            <p class="text-amber-900 font-bold text-lg md:text-xl leading-relaxed">
+                مرحباً بك يا بطل! ساعد ماريو في اجتياز العقبات، وهزيمة الأعداء والوحش الصغير، والوصول لراية النصر عبر الإجابة الصحيحة على 6 أسئلة قواعد صرفية هامة!
+            </p>
+            
+            <div class="flex gap-4 w-full">
+                <button onclick="startGame()" class="btn-mario w-full text-2xl font-bold py-4 px-8 rounded-2xl">
+                    ابدأ اللعبة 🎮
+                </button>
+            </div>
+            
+            <div class="text-sm text-slate-600 font-semibold flex items-center justify-center gap-4">
+                <span>⌨️ أسهم الحركة / WASD</span>
+                <span>•</span>
+                <span>📱 أزرار اللمس للهواتف</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAMEPLAY HUD (TOP OF SCREEN OVERLAY) -->
+    <div id="hud" class="absolute top-4 left-4 right-4 z-20 flex justify-between items-center pointer-events-none transition-all duration-300 hidden">
+        <!-- Stats left -->
+        <div class="flex items-center gap-4 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full text-white font-bold border border-white/20">
+            <div class="flex gap-1 items-center">
+                <span id="hud-lives" class="text-xl text-red-500">❤️❤️❤️</span>
+            </div>
+            <div class="h-4 w-px bg-white/30"></div>
+            <div class="flex items-center gap-1">
+                <span class="text-yellow-400">🪙</span>
+                <span id="hud-coins" class="text-lg font-mono">0</span>
+            </div>
+            <div class="h-4 w-px bg-white/30"></div>
+            <div class="flex items-center gap-1">
+                <span class="text-sky-300">🏆</span>
+                <span id="hud-score" class="text-lg font-mono">0</span>
+            </div>
+        </div>
+
+        <!-- Mute and Pause -->
+        <div class="flex gap-2 pointer-events-auto">
+            <button onclick="toggleAudio()" id="btn-audio" class="w-12 h-12 bg-white/80 hover:bg-white text-slate-800 rounded-full flex items-center justify-center shadow-lg transition-all text-xl">
+                🔊
+            </button>
+            <button onclick="togglePause()" id="btn-pause" class="w-12 h-12 bg-white/80 hover:bg-white text-slate-800 rounded-full flex items-center justify-center shadow-lg transition-all text-xl">
+                ⏸️
+            </button>
+        </div>
+
+        <!-- Quiz Progress right -->
+        <div class="bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full text-white font-bold border border-white/20">
+            <span>📚 الأسئلة المكتملة:</span>
+            <span id="hud-questions" class="text-yellow-300 text-lg font-mono">0 / 6</span>
+        </div>
+    </div>
+
+    <!-- CANVAS WRAPPER -->
+    <div id="canvas-container" class="relative max-w-full max-h-full flex items-center justify-center p-2">
+        <canvas id="gameCanvas" width="960" height="540" class="rounded-xl border-4 border-slate-900 shadow-2xl hidden"></canvas>
+    </div>
+
+    <!-- TOUCH CONTROLS FOR MOBILE (HIDDEN BY DEFAULT, VISIBLE ON TOUCH DEVICES) -->
+    <div id="touch-controls" class="absolute bottom-6 left-6 right-6 z-30 justify-between items-end pointer-events-none hidden">
+        <!-- D-Pad Left/Right -->
+        <div class="flex gap-4 pointer-events-auto">
+            <div id="btn-left" class="touch-button w-20 h-20 active:bg-red-500">⬅</div>
+            <div id="btn-right" class="touch-button w-20 h-20 active:bg-red-500">➡</div>
+        </div>
+        <!-- Jump Button -->
+        <div class="pointer-events-auto">
+            <div id="btn-jump" class="touch-button w-24 h-24 active:bg-yellow-500 text-3xl">⬆</div>
+        </div>
+    </div>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 hidden">
+        <div class="mario-border rounded-3xl p-6 md:p-8 max-w-2xl w-full text-white shadow-2xl relative animate-bounce-short">
+            <div class="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-yellow-400 border-4 border-white text-amber-950 font-extrabold text-2xl px-6 py-2 rounded-full shadow-lg">
+                ❓ تحدي التفكير
+            </div>
+            
+            <div class="text-center mt-6 mb-8">
+                <span id="quiz-topic" class="bg-yellow-500/20 text-yellow-300 font-bold border border-yellow-500/50 px-4 py-1 rounded-full text-sm"></span>
+                <h3 id="quiz-question" class="text-2xl md:text-3xl font-extrabold leading-relaxed mt-4 drop-shadow-md"></h3>
+            </div>
+
+            <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Buttons generated programmatically -->
+            </div>
+
+            <!-- Feedback Alert inside modal -->
+            <div id="quiz-feedback" class="mt-6 text-center text-xl font-bold py-3 rounded-xl hidden transition-all duration-300">
+                <!-- Correct/Incorrect message -->
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="game-over-screen" class="fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-6 text-center text-white hidden">
+        <div class="text-9xl mb-4 animate-pulse">💀</div>
+        <h1 class="text-6xl font-extrabold text-red-600 mb-2 drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">انتهت اللعبة!</h1>
+        <p class="text-2xl text-slate-300 mb-8 max-w-md">لقد فقدت جميع المحاولات والقلوب. لا تيأس، فالبطل يتعلم دائماً من المحاولة!</p>
+        <button onclick="restartGame()" class="btn-mario text-2xl font-bold py-4 px-12 rounded-2xl">
+            إعادة اللعب 🔄
+        </button>
+    </div>
+
+    <!-- VICTORY CELEBRATION SCREEN -->
+    <div id="victory-screen" class="fixed inset-0 bg-gradient-to-b from-indigo-900 via-purple-900 to-black z-50 flex flex-col items-center justify-center p-6 text-center text-white hidden overflow-hidden">
+        <canvas id="celebration-canvas" class="absolute inset-0 pointer-events-none w-full h-full bg-transparent shadow-none"></canvas>
+        
+        <div class="z-10 max-w-xl flex flex-col items-center">
+            <div class="text-8xl mb-6 animate-bounce">🏆</div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-yellow-300 mb-4 drop-shadow-[0_4px_10px_rgba(253,224,71,0.5)]">أحسنت يا بطل الصرف!</h1>
+            <p class="text-2xl text-white mb-6 font-semibold">لقد تغلبت على العقبات، وهزمت الوحش الصغير، وأجبت عن جميع الأسئلة الصرفية الستة بنجاح باهر! 🎉</p>
+            
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 w-full mb-8 flex justify-around">
+                <div>
+                    <div class="text-slate-300 text-sm">النقاط النهائية</div>
+                    <div id="final-score" class="text-4xl font-extrabold text-yellow-300 font-mono">0</div>
+                </div>
+                <div class="w-px bg-white/20"></div>
+                <div>
+                    <div class="text-slate-300 text-sm">العملات المجموعة</div>
+                    <div id="final-coins" class="text-4xl font-extrabold text-yellow-300 font-mono">0</div>
+                </div>
+            </div>
+
+            <button onclick="restartGame()" class="btn-green text-2xl font-bold py-4 px-12 rounded-2xl z-20">
+                العب مرة أخرى 🔄
+            </button>
+        </div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="pause-screen" class="fixed inset-0 bg-black/70 z-30 flex flex-col items-center justify-center p-6 text-center text-white hidden">
+        <h2 class="text-5xl font-extrabold text-yellow-400 mb-4">اللعبة متوقفة مؤقتاً</h2>
+        <button onclick="togglePause()" class="btn-mario text-2xl font-bold py-3 px-10 rounded-2xl">
+            استئناف اللعب ▶️
+        </button>
+    </div>
+
+    <!-- AUDIO NOTIFICATION TO ENABLE SOUND -->
+    <div id="audio-prompt" class="fixed bottom-4 right-4 z-40 bg-white text-slate-800 p-4 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-200 hidden transition-all max-w-xs">
+        <span class="text-2xl">🔊</span>
+        <div class="text-right text-xs">
+            <div class="font-bold">هل ترغب بتفعيل الصوتيات؟</div>
+            <p class="text-slate-500">يتضمن الموسيقى التفاعلية والمؤثرات الصوتية.</p>
+        </div>
+        <button onclick="enableSound()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-1 px-3 rounded text-sm whitespace-nowrap">
+            نعم
+        </button>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DATA: 6 ARABIC MORPHOLOGY QUIZZES
+        // ==========================================
+        const QUESTIONS = [
+            {
+                topic: "اسم الفاعل",
+                question: "اسمُ الْفاعِلِ مِنَ الْفِعْلِ الثُّلاثِيِّ «كَتَبَ» هُوَ:",
+                options: ["كَاتِبٌ", "مَكْتُوبٌ", "كِتَابٌ", "مَكْتَبٌ"],
+                answer: 0
+            },
+            {
+                topic: "صيغ المبالغة",
+                question: "صِيغَةُ الْمُبالَغَةِ مِنَ الْفِعْلِ «صَبَرَ» هِيَ:",
+                options: ["صَابِرٌ", "صَبُورٌ", "مُصْطَبِرٌ", "صَبَّارَةٌ"],
+                answer: 1
+            },
+            {
+                topic: "الصفة المشبهة",
+                question: "الصِّفَةُ الْمُشَبَّهَةُ بِاسْمِ الْفَاعِلِ مِنَ الْفِعْلِ «حَسُنَ» هِيَ:",
+                options: ["حَاسِنٌ", "مُحْسِنٌ", "حَسَنٌ", "مَحَاسِنُ"],
+                answer: 2
+            },
+            {
+                topic: "اسم الفاعل",
+                question: "اسمُ الْفاعِلِ مِنَ الْفِعْلِ غَيْرِ الثُّلاثِيِّ «اسْتَغْفَرَ» هُوَ:",
+                options: ["مُسْتَغْفِرٌ", "غَفَّارٌ", "مَغْفُورٌ", "غَافِرٌ"],
+                answer: 0
+            },
+            {
+                topic: "صيغ المبالغة",
+                question: "كَلِمَةُ «عَلِيمٌ» هِيَ صِيغَةُ مُبَالَغَةٍ عَلَى وَزْنِ:",
+                options: ["فَعَّال", "مِفْعَال", "فَعِيل", "فَعِل"],
+                answer: 2
+            },
+            {
+                topic: "الصفة المشبهة",
+                question: "الصِّفَةُ الْمُشَبَّهَةُ الدَّالَّةُ عَلَى لَوْنٍ مِثْلَ «أَحْمَرَ»، مُؤَنَّثُهَا هُوَ:",
+                options: ["حَمْرَاءُ", "أَحْمَرَةٌ", "حَامِرَةٌ", "حُمَيْرَاءُ"],
+                answer: 0
+            }
+        ];
+
+        // ==========================================
+        // 2. AUDIO SYNTHESIZER ENGINE (Web Audio API)
+        // ==========================================
+        let audioCtx = null;
+        let isMuted = false;
+        let musicNode = null;
+        let schedulerInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (isMuted) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            switch (type) {
+                case 'jump':
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(150, now);
+                        osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.15);
+                    }
+                    break;
+                case 'coin':
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(987.77, now); // B5
+                        osc.frequency.setValueAtTime(1318.51, now + 0.08); // E6
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.setValueAtTime(0.1, now + 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.35);
+                    }
+                    break;
+                case 'correct':
+                    {
+                        const osc1 = audioCtx.createOscillator();
+                        const osc2 = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc1.type = 'triangle';
+                        osc2.type = 'sine';
+                        osc1.frequency.setValueAtTime(523.25, now); // C5
+                        osc2.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                        osc1.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                        osc2.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                        osc1.connect(gain);
+                        osc2.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc1.start(now);
+                        osc2.start(now);
+                        osc1.stop(now + 0.5);
+                        osc2.stop(now + 0.5);
+                    }
+                    break;
+                case 'wrong':
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(220, now); // A3
+                        osc.frequency.linearRampToValueAtTime(110, now + 0.3);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.4);
+                    }
+                    break;
+                case 'stomp':
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(200, now);
+                        osc.frequency.linearRampToValueAtTime(50, now + 0.1);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.1);
+                    }
+                    break;
+                case 'hurt':
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(400, now);
+                        osc.frequency.setValueAtTime(300, now + 0.05);
+                        osc.frequency.setValueAtTime(200, now + 0.1);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.25);
+                    }
+                    break;
+                case 'checkpoint':
+                    {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(587.33, now); // D5
+                        osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                        osc.frequency.setValueAtTime(698.46, now + 0.16); // F5
+                        osc.frequency.setValueAtTime(880.00, now + 0.24); // A5
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.5);
+                    }
+                    break;
+                case 'gameover':
+                    {
+                        const notes = [392, 349.23, 311.13, 261.63]; // G4, F4, Eb4, C4
+                        notes.forEach((freq, idx) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+                            gain.gain.setValueAtTime(0.15, now + idx * 0.15);
+                            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.15 + 0.35);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(now + idx * 0.15);
+                            osc.stop(now + idx * 0.15 + 0.4);
+                        });
+                    }
+                    break;
+                case 'victory':
+                    {
+                        const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50]; // Arpeggio C major
+                        notes.forEach((freq, idx) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                            gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+                            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.4);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(now + idx * 0.08);
+                            osc.stop(now + idx * 0.08 + 0.4);
+                        });
+                    }
+                    break;
+            }
+        }
+
+        // Programmatic Retro Background Music Synthesizer Loop (Arabic scales themed)
+        function startMusic() {
+            if (isMuted) return;
+            initAudio();
+            stopMusic();
+
+            let step = 0;
+            // Harmonic Minor / Bayati inspired retro scale notes in Hz (C-major equivalents for simplified synth)
+            // C4, D4, Eb4, F4, G4, Ab4, B4, C5
+            const scale = [261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 493.88, 523.25];
+            const bass = [130.81, 146.83, 155.56, 196.00]; // lower octaves C3, D3, Eb3, G3
+
+            const melodyPattern = [
+                0, 2, 4, 3, 2, 4, 7, 6,
+                4, 3, 2, 3, 4, 2, 0, 1,
+                0, 4, 7, 4, 6, 5, 4, 2,
+                3, 4, 5, 4, 3, 2, 0, 0
+            ];
+
+            const bassPattern = [
+                0, 0, 2, 2, 3, 3, 0, 0,
+                1, 1, 3, 3, 0, 0, 0, 0,
+                0, 0, 2, 2, 3, 3, 0, 0,
+                1, 1, 3, 3, 0, 0, 0, 0
+            ];
+
+            const tempo = 150; // BPM
+            const stepDuration = 60 / tempo / 2; // eighth notes
+
+            function playStep() {
+                if (isMuted || !audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                // Melody oscillator
+                const melIndex = melodyPattern[step % melodyPattern.length];
+                if (step % 2 === 0 && Math.random() > 0.1) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(scale[melIndex], now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + stepDuration * 1.5);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + stepDuration * 2);
+                }
+
+                // Bass oscillator
+                if (step % 4 === 0) {
+                    const bassIndex = bassPattern[Math.floor(step / 2) % bassPattern.length];
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(bass[bassIndex] || bass[0], now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + stepDuration * 3.5);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + stepDuration * 4);
+                }
+
+                // Noise snare hit
+                if (step % 8 === 4) {
+                    const bufferSize = audioCtx.sampleRate * 0.05;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    const noiseFilter = audioCtx.createBiquadFilter();
+                    noiseFilter.type = 'bandpass';
+                    noiseFilter.frequency.value = 1000;
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.02, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                    noise.connect(noiseFilter);
+                    noiseFilter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    noise.start(now);
+                }
+
+                step++;
+            }
+
+            // Simple custom scheduling interval (simulates background sequencer)
+            schedulerInterval = setInterval(playStep, stepDuration * 1000);
+        }
+
+        function stopMusic() {
+            if (schedulerInterval) {
+                clearInterval(schedulerInterval);
+                schedulerInterval = null;
+            }
+        }
+
+        function toggleAudio() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('btn-audio');
+            if (isMuted) {
+                btn.innerHTML = '🔇';
+                stopMusic();
+            } else {
+                btn.innerHTML = '🔊';
+                startMusic();
+            }
+        }
+
+        function enableSound() {
+            isMuted = false;
+            document.getElementById('btn-audio').innerHTML = '🔊';
+            document.getElementById('audio-prompt').classList.add('hidden');
+            startMusic();
+        }
+
+        // ==========================================
+        // 3. THE GRAPHICS & GAMEPLAY MODULE
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Dimensions of our design coordinate space
+        const GAME_WIDTH = 960;
+        const GAME_HEIGHT = 540;
+
+        // Level length
+        const LEVEL_WIDTH = 5500;
+
+        // Game State Variables
+        let state = {
+            isPlaying: false,
+            isPaused: false,
+            score: 0,
+            coins: 0,
+            lives: 3,
+            questionsSolved: 0,
+            currentQuestionIndex: null,
+            checkpointX: 200, // starting position checkpoint
+            lastActiveCheckpointId: null,
+            activeCheckpoints: {}, // records which checkpoints have been answered correctly
+            isMiniBossDefeated: false,
+        };
+
+        // User Input Map
+        const keys = {};
+
+        // Camera Offset
+        let cameraX = 0;
+
+        // Assets and Sprites loaded on canvas / shapes
+        const ASSETS = {
+            player: {
+                x: 0, y: 0,
+                width: 36, height: 50,
+                color: '#e52521',
+                hatColor: '#e52521',
+                overallsColor: '#0026ff',
+            }
+        };
+
+        // Class representing Player Character
+        class Player {
+            constructor() {
+                this.x = 200;
+                this.y = 350;
+                this.vx = 0;
+                this.vy = 0;
+                this.width = 36;
+                this.height = 50;
+                this.isGrounded = false;
+                this.speed = 4.5;
+                this.jumpStrength = -15; // Realistic responsive jumps
+                this.gravity = 0.55;
+                this.friction = 0.85;
+                this.facing = 'right'; // 'left' or 'right'
+                this.animFrame = 0;
+                this.invulnerableFrames = 0;
+            }
+
+            update() {
+                // Movement Input
+                let moveDir = 0;
+                if (keys['ArrowRight'] || keys['d'] || keys['D'] || touchState.right) {
+                    moveDir = 1;
+                    this.facing = 'right';
+                }
+                if (keys['ArrowLeft'] || keys['a'] || keys['A'] || touchState.left) {
+                    moveDir = -1;
+                    this.facing = 'left';
+                }
+
+                // Accelerate
+                this.vx += moveDir * 0.6;
+                this.vx *= this.friction;
+
+                // Gravity
+                this.vy += this.gravity;
+
+                // Jump - variable height (releasing button early caps upward velocity)
+                const isJumpPressed = keys['ArrowUp'] || keys['w'] || keys['W'] || keys[' '] || touchState.jump;
+                if (isJumpPressed && this.isGrounded) {
+                    this.vy = this.jumpStrength;
+                    this.isGrounded = false;
+                    playSoundEffect('jump');
+                }
+
+                // If player releases jump button while moving upwards, dampen jump for variable jump height
+                if (!isJumpPressed && this.vy < -4) {
+                    this.vy = -4;
+                }
+
+                // Limit extreme velocities
+                if (this.vy > 15) this.vy = 15;
+
+                // Position update
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Invulnerability animation frame countdown
+                if (this.invulnerableFrames > 0) {
+                    this.invulnerableFrames--;
+                }
+
+                // Anim cycling
+                if (Math.abs(this.vx) > 0.2 && this.isGrounded) {
+                    this.animFrame += 0.15;
+                } else {
+                    this.animFrame = 0;
+                }
+
+                // Screen boundaries
+                if (this.x < 0) this.x = 0;
+                if (this.x > LEVEL_WIDTH - this.width) this.x = LEVEL_WIDTH - this.width;
+
+                // Falling into abyss / pits
+                if (this.y > GAME_HEIGHT) {
+                    this.takeDamage(true); // instant death / lose life
+                }
+            }
+
+            takeDamage(instantFall = false) {
+                if (this.invulnerableFrames > 0 && !instantFall) return;
+
+                state.lives--;
+                playSoundEffect('hurt');
+                updateHUD();
+
+                if (state.lives <= 0) {
+                    gameOver();
+                } else {
+                    // Flash and respawn at last reached checkpoint
+                    this.invulnerableFrames = 90; // 1.5 seconds invulnerability
+                    this.x = state.checkpointX;
+                    this.y = 100;
+                    this.vx = 0;
+                    this.vy = 0;
+                }
+            }
+
+            draw() {
+                // Flash when invulnerable
+                if (this.invulnerableFrames > 0 && Math.floor(this.invulnerableFrames / 4) % 2 === 0) {
+                    return;
+                }
+
+                ctx.save();
+                ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
+                if (this.facing === 'left') {
+                    ctx.scale(-1, 1);
+                }
+
+                const w = this.width;
+                const h = this.height;
+
+                // Drawing cute Super Mario style model programmatically
+                // Shoes
+                ctx.fillStyle = '#4a2511';
+                ctx.fillRect(-w/2 + 2, h/2 - 8, 12, 8);
+                ctx.fillRect(w/2 - 14, h/2 - 8, 12, 8);
+
+                // Legs / Pants / Overalls
+                ctx.fillStyle = '#0026ff';
+                ctx.fillRect(-w/2 + 3, h/2 - 20, w - 6, 12); // pants bottom
+                ctx.fillRect(-w/2 + 6, h/2 - 32, w - 12, 14); // straps center
+
+                // Red shirt sleeves & arms
+                ctx.fillStyle = '#e52521';
+                // Walk cycle animation offset
+                const walkOffset = Math.sin(this.animFrame) * 6;
+                ctx.fillRect(-w/2 - 1, h/2 - 30 + walkOffset/2, 6, 14);
+                ctx.fillRect(w/2 - 5, h/2 - 30 - walkOffset/2, 6, 14);
+
+                // Body torso
+                ctx.fillRect(-w/2 + 5, h/2 - 28, w - 10, 10);
+
+                // Hands
+                ctx.fillStyle = '#ffd1a4';
+                ctx.fillRect(-w/2 - 2, h/2 - 18 + walkOffset/2, 6, 6);
+                ctx.fillRect(w/2 - 4, h/2 - 18 - walkOffset/2, 6, 6);
+
+                // Overall Straps buttons (Yellow)
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(-w/2 + 8, h/2 - 26, 4, 4);
+                ctx.fillRect(w/2 - 12, h/2 - 26, 4, 4);
+
+                // Head/Face
+                ctx.fillStyle = '#ffd1a4';
+                ctx.fillRect(-12, -h/2 + 8, 24, 20);
+
+                // Moustache & Hair
+                ctx.fillStyle = '#4a2511';
+                ctx.fillRect(-14, -h/2 + 10, 4, 10); // sideburns
+                ctx.fillRect(2, -h/2 + 20, 12, 4); // moustache
+                ctx.fillRect(-12, -h/2 + 6, 24, 4); // back hair
+
+                // Eyes
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(4, -h/2 + 13, 3, 5);
+
+                // Mario Red Cap
+                ctx.fillStyle = '#e52521';
+                ctx.fillRect(-14, -h/2 + 2, 26, 6); // cap base
+                ctx.fillRect(-8, -h/2 - 3, 18, 6); // cap dome
+                ctx.fillStyle = '#ffffff'; // emblem background
+                ctx.fillRect(-2, -h/2 + 1, 6, 4);
+                // Arabic symbol represent block inside hat 'م' for Mario!
+                ctx.fillStyle = '#e52521';
+                ctx.font = 'bold 5px Amiri';
+                ctx.fillText('م', -1, -h/2 + 4);
+
+                ctx.restore();
+            }
+        }
+
+        // Base Obstacle/Platform Class
+        class Platform {
+            constructor(x, y, w, h, type = 'ground', extra = {}) {
+                this.x = x;
+                this.y = y;
+                this.width = w;
+                this.height = h;
+                this.type = type; // 'ground', 'brick', 'solid', 'pipe', 'moving', 'falling'
+                this.color = extra.color || '#4caf50';
+                this.shakeTimer = 0;
+                this.hasFallen = false;
+                this.originalY = y;
+                this.respawnTimer = 0;
+                this.startX = x;
+                this.startY = y;
+                this.rangeX = extra.rangeX || 0;
+                this.rangeY = extra.rangeY || 0;
+                this.speed = extra.speed || 1.5;
+                this.direction = 1;
+                this.hasCoin = extra.hasCoin || false;
+            }
+
+            update() {
+                // Moving platform logic
+                if (this.type === 'moving') {
+                    if (this.rangeX > 0) {
+                        this.x += this.speed * this.direction;
+                        if (Math.abs(this.x - this.startX) >= this.rangeX) {
+                            this.direction *= -1;
+                        }
+                    }
+                    if (this.rangeY > 0) {
+                        this.y += this.speed * this.direction;
+                        if (Math.abs(this.y - this.startY) >= this.rangeY) {
+                            this.direction *= -1;
+                        }
+                    }
+                }
+
+                // Falling platform logic
+                if (this.type === 'falling') {
+                    if (this.shakeTimer > 0) {
+                        this.shakeTimer--;
+                        this.x += Math.sin(Date.now() / 20) * 2; // shaking effect
+                        if (this.shakeTimer === 0) {
+                            this.hasFallen = true;
+                        }
+                    }
+                    if (this.hasFallen) {
+                        this.y += 6; // falling down fast
+                        if (this.y > GAME_HEIGHT + 200) {
+                            // Start respawn
+                            this.respawnTimer++;
+                            if (this.respawnTimer > 180) { // respawn after 3s
+                                this.y = this.originalY;
+                                this.x = this.startX;
+                                this.hasFallen = false;
+                                this.respawnTimer = 0;
+                                this.shakeTimer = 0;
+                            }
+                        }
+                    }
+                }
+            }
+
+            draw() {
+                ctx.save();
+                if (this.type === 'ground') {
+                    // Top Grass layer
+                    ctx.fillStyle = '#5c94fc';
+                    ctx.fillStyle = '#73c33a';
+                    ctx.fillRect(this.x, this.y, this.width, 16);
+                    // Dirt block layer with grid texture
+                    ctx.fillStyle = '#ab5200';
+                    ctx.fillRect(this.x, this.y + 16, this.width, this.height - 16);
+                    ctx.strokeStyle = '#522300';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(this.x, this.y + 16, this.width, this.height - 16);
+                } else if (this.type === 'brick') {
+                    // Classic orange bricks look
+                    ctx.fillStyle = '#ab5200';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    ctx.strokeStyle = '#f7d070';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(this.x, this.y, this.width, this.height);
+                    // Inner brick divisions
+                    ctx.strokeStyle = '#3a1800';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + this.width/2, this.y);
+                    ctx.lineTo(this.x + this.width/2, this.y + this.height);
+                    ctx.moveTo(this.x, this.y + this.height/2);
+                    ctx.lineTo(this.x + this.width, this.y + this.height/2);
+                    ctx.stroke();
+                } else if (this.type === 'pipe') {
+                    // Classic Green Pipe
+                    ctx.fillStyle = '#00a000';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    // Pipe highlight line
+                    ctx.fillStyle = '#80e080';
+                    ctx.fillRect(this.x + 8, this.y, 8, this.height);
+                    // Pipe rim cap
+                    ctx.fillStyle = '#007000';
+                    ctx.fillRect(this.x - 4, this.y, this.width + 8, 16);
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(this.x - 4, this.y, this.width + 8, 16);
+                    ctx.strokeRect(this.x, this.y + 16, this.width, this.height - 16);
+                } else if (this.type === 'moving') {
+                    // Blue retro futuristic style moving block
+                    ctx.fillStyle = '#00a2e8';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(this.x, this.y, this.width, this.height);
+                    // Decorative inner triangle
+                    ctx.fillStyle = '#005b82';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 10, this.y + 10);
+                    ctx.lineTo(this.x + this.width - 10, this.y + 10);
+                    ctx.lineTo(this.x + this.width/2, this.y + this.height - 10);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'falling') {
+                    // Crumbled rock yellow-brown style
+                    ctx.fillStyle = '#dcb35c';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    ctx.strokeStyle = '#7c5a0b';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(this.x, this.y, this.width, this.height);
+                    ctx.fillStyle = '#7c5a0b';
+                    // cracks
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 5, this.y + 5);
+                    ctx.lineTo(this.x + this.width - 5, this.y + this.height - 5);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        // Quiz Checkpoints "Scrolls" & flags
+        class Checkpoint {
+            constructor(id, x, y, quizIndex) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.width = 44;
+                this.height = 70;
+                this.quizIndex = quizIndex;
+            }
+
+            draw() {
+                const isSolved = state.activeCheckpoints[this.id];
+                ctx.save();
+                // Flagpole
+                ctx.fillStyle = '#dddddd';
+                ctx.fillRect(this.x + 18, this.y, 6, this.height);
+                ctx.fillStyle = '#f5c542';
+                // Top sphere
+                ctx.beginPath();
+                ctx.arc(this.x + 21, this.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Flag banner
+                if (isSolved) {
+                    // Green flag (solved)
+                    ctx.fillStyle = '#22c55e';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 24, this.y + 10);
+                    ctx.lineTo(this.x + 60, this.y + 22);
+                    ctx.lineTo(this.x + 24, this.y + 34);
+                    ctx.fill();
+                    // Question Number symbol on solved flag
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 12px Amiri';
+                    ctx.fillText(`${this.quizIndex + 1}✓`, this.x + 28, this.y + 24);
+                } else {
+                    // Yellow glowing banner with Arabic "?" mark
+                    ctx.fillStyle = '#eab308';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 24, this.y + 10);
+                    ctx.lineTo(this.x + 60, this.y + 22);
+                    ctx.lineTo(this.x + 24, this.y + 34);
+                    ctx.fill();
+                    // Draw glow pulse
+                    ctx.strokeStyle = `rgba(234, 179, 8, ${0.4 + Math.sin(Date.now() / 150) * 0.3})`;
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(this.x - 4, this.y - 4, this.width + 8, this.height + 8);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px Amiri';
+                    ctx.fillText(`؟${this.quizIndex + 1}`, this.x + 28, this.y + 24);
+                }
+                ctx.restore();
+            }
+        }
+
+        // Coin Class
+        class Coin {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = 24;
+                this.height = 24;
+                this.isCollected = false;
+                this.bobOffset = Math.random() * 100;
+            }
+
+            draw() {
+                if (this.isCollected) return;
+                ctx.save();
+                const bob = Math.sin((Date.now() + this.bobOffset) / 150) * 4;
+                // Gold ellipse coin
+                ctx.fillStyle = '#ffd700';
+                ctx.strokeStyle = '#b8860b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(this.x + 12, this.y + 12 + bob, 8, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Inner detail line
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.ellipse(this.x + 12, this.y + 12 + bob, 3, 6, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // Danger Hazard (Spikes)
+        class Spike {
+            constructor(x, y, count = 1) {
+                this.x = x;
+                this.y = y;
+                this.width = 40 * count;
+                this.height = 24;
+                this.count = count;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.fillStyle = '#94a3b8';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < this.count; i++) {
+                    const sx = this.x + i * 40;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, this.y + this.height);
+                    ctx.lineTo(sx + 20, this.y);
+                    ctx.lineTo(sx + 40, this.y + this.height);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        // Enemies Module
+        class Enemy {
+            constructor(x, y, type = 'walking') {
+                this.x = x;
+                this.y = y;
+                this.startX = x;
+                this.type = type; // 'walking' (Goomba), 'jumping' (Koopa), 'flying' (Paratroopa), 'patrol' (Shy Guy)
+                this.width = 32;
+                this.height = type === 'flying' ? 32 : 36;
+                this.vx = type === 'flying' ? -1.8 : -1.2;
+                this.vy = 0;
+                this.gravity = 0.5;
+                this.patrolRange = 250;
+                this.direction = -1;
+                this.isGrounded = false;
+                this.bobOffset = Math.random() * 100;
+                this.jumpTimer = Math.random() * 120 + 60; // For jumping enemies
+                this.isDefeated = false;
+                this.bounceY = 0;
+            }
+
+            update() {
+                if (this.isDefeated) {
+                    if (this.bounceY < 20) {
+                        this.bounceY += 2;
+                        this.y += this.bounceY;
+                    }
+                    return;
+                }
+
+                // AI Behaviours
+                if (this.type === 'walking' || this.type === 'patrol') {
+                    // Fall with gravity
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+
+                    // Reverse direction on patrol borders
+                    if (Math.abs(this.x - this.startX) >= this.patrolRange) {
+                        this.vx *= -1;
+                    }
+                } else if (this.type === 'jumping') {
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+
+                    // Periodic hop
+                    if (this.isGrounded) {
+                        this.jumpTimer--;
+                        if (this.jumpTimer <= 0) {
+                            this.vy = -8.5; // Short jump
+                            this.isGrounded = false;
+                            this.jumpTimer = Math.random() * 150 + 90;
+                        }
+                    }
+
+                    // Reverse direction on bounds
+                    if (Math.abs(this.x - this.startX) >= this.patrolRange) {
+                        this.vx *= -1;
+                    }
+                } else if (this.type === 'flying') {
+                    // Sine wave flying pattern
+                    this.x += this.vx;
+                    this.y = this.startY + Math.sin((Date.now() + this.bobOffset) / 200) * 40;
+
+                    if (Math.abs(this.x - this.startX) >= this.patrolRange) {
+                        this.vx *= -1;
+                    }
+                }
+
+                // Apply gravity positions
+                if (this.type !== 'flying') {
+                    this.y += this.vy;
+                }
+            }
+
+            draw() {
+                if (this.isDefeated) {
+                    // Smashed flattened drawing
+                    ctx.save();
+                    ctx.fillStyle = '#6e0700';
+                    ctx.fillRect(this.x, this.y + this.height - 8, this.width, 8);
+                    ctx.restore();
+                    return;
+                }
+
+                ctx.save();
+                if (this.type === 'walking') {
+                    // Brown Goomba Creature
+                    ctx.fillStyle = '#8a4500';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    // Mushroom cap
+                    ctx.fillStyle = '#ab5200';
+                    ctx.beginPath();
+                    ctx.ellipse(this.x + 16, this.y + 12, 18, 12, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Mean Eyes
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(this.x + 6, this.y + 14, 6, 6);
+                    ctx.fillRect(this.x + 20, this.y + 14, 6, 6);
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(this.x + 8, this.y + 16, 3, 3);
+                    ctx.fillRect(this.x + 21, this.y + 16, 3, 3);
+                    // Feet
+                    ctx.fillStyle = '#000000';
+                    const bounce = Math.sin(Date.now() / 100) * 3;
+                    ctx.fillRect(this.x + 2, this.y + this.height - 4, 10, 4);
+                    ctx.fillRect(this.x + 20, this.y + this.height - 4, 10, 4);
+                } else if (this.type === 'jumping') {
+                    // Green Turtle (Koopa)
+                    ctx.fillStyle = '#00a000'; // Green shell
+                    ctx.fillRect(this.x + 4, this.y + 4, this.width - 8, this.height - 8);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.strokeRect(this.x + 4, this.y + 4, this.width - 8, this.height - 8);
+                    // Head
+                    ctx.fillStyle = '#fcd116';
+                    ctx.fillRect(this.x + 2, this.y - 4, 10, 10);
+                } else if (this.type === 'flying') {
+                    // Red winged creature (Paratroopa)
+                    ctx.fillStyle = '#e52521';
+                    ctx.fillRect(this.x + 4, this.y + 4, this.width - 8, this.height - 8);
+                    // Flapping wings
+                    ctx.fillStyle = '#ffffff';
+                    const flap = Math.sin(Date.now() / 80) * 8;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x - 4, this.y + 12, 8, Math.abs(flap), 0.5, 0, Math.PI * 2);
+                    ctx.ellipse(this.x + this.width + 4, this.y + 12, 8, Math.abs(flap), -0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'patrol') {
+                    // Blue Masked Monster
+                    ctx.fillStyle = '#1155ff';
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                    ctx.fillStyle = '#ffffff'; // Mask
+                    ctx.fillRect(this.x + 4, this.y + 6, this.width - 8, 18);
+                    ctx.fillStyle = '#000000'; // Eye slots
+                    ctx.fillRect(this.x + 8, this.y + 12, 4, 6);
+                    ctx.fillRect(this.x + 20, this.y + 12, 4, 6);
+                }
+                ctx.restore();
+            }
+        }
+
+        // Mini Boss Class - Located at end of map, must hit 3 times
+        class MiniBoss {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = 64;
+                this.height = 70;
+                this.vx = -1.8;
+                this.vy = 0;
+                this.maxHealth = 3;
+                this.health = 3;
+                this.gravity = 0.5;
+                this.isGrounded = false;
+                this.patrolRange = 300;
+                this.startX = x;
+                this.direction = -1;
+                this.isDefeated = false;
+                this.invulnerabilityFrames = 0;
+            }
+
+            update() {
+                if (this.isDefeated) {
+                    this.y += 4;
+                    return;
+                }
+
+                if (this.invulnerabilityFrames > 0) {
+                    this.invulnerabilityFrames--;
+                }
+
+                this.vy += this.gravity;
+                this.x += this.vx;
+
+                if (Math.abs(this.x - this.startX) >= this.patrolRange) {
+                    this.vx *= -1;
+                }
+
+                this.y += this.vy;
+            }
+
+            takeDamage() {
+                if (this.invulnerabilityFrames > 0) return;
+                this.health--;
+                playSoundEffect('stomp');
+                this.invulnerabilityFrames = 60; // 1 second immune
+
+                if (this.health <= 0) {
+                    this.isDefeated = true;
+                    state.isMiniBossDefeated = true;
+                    state.score += 500;
+                    playSoundEffect('victory');
+                } else {
+                    // Anger speed increase!
+                    this.vx = (this.vx > 0 ? 1 : -1) * (1.8 + (3 - this.health) * 0.8);
+                }
+            }
+
+            draw() {
+                if (this.isDefeated && this.y > GAME_HEIGHT + 100) return;
+
+                ctx.save();
+                // Flash when hurt
+                if (this.invulnerabilityFrames > 0 && Math.floor(this.invulnerabilityFrames / 4) % 2 === 0) {
+                    ctx.globalAlpha = 0.3;
+                }
+
+                // Big Spiky Red Bowser-like Turtle Boss
+                ctx.fillStyle = '#c82333';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+
+                // Spikes on shell
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(this.x - 6, this.y + 12, 6, 8);
+                ctx.fillRect(this.x - 6, this.y + 36, 6, 8);
+                ctx.fillRect(this.x + this.width, this.y + 24, 6, 8);
+
+                // Massive Horns / Face
+                ctx.fillStyle = '#ffdf00';
+                ctx.fillRect(this.x + 12, this.y + 4, 36, 24); // Snout
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(this.x + 16, this.y + 12, 6, 6); // Angry Eye Left
+                ctx.fillRect(this.x + 36, this.y + 12, 6, 6); // Angry Eye Right
+
+                // Draw Health Bar
+                const barWidth = 60;
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(this.x + 2, this.y - 15, barWidth, 6);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(this.x + 2, this.y - 15, barWidth * (this.health / this.maxHealth), 6);
+
+                ctx.restore();
+            }
+        }
+
+        // Decorative assets (Clouds & Trees)
+        class Scenery {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type; // 'cloud', 'tree', 'bush'
+                this.bob = Math.random() * 100;
+            }
+
+            draw() {
+                ctx.save();
+                if (this.type === 'cloud') {
+                    // Soft animated cloud
+                    const yOffset = Math.sin((Date.now() + this.bob) / 800) * 6;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y + yOffset, 24, 0, Math.PI * 2);
+                    ctx.arc(this.x + 20, this.y - 10 + yOffset, 30, 0, Math.PI * 2);
+                    ctx.arc(this.x + 50, this.y + yOffset, 24, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'tree') {
+                    // Retro pine trees
+                    ctx.fillStyle = '#8a4500'; // trunk
+                    ctx.fillRect(this.x + 12, this.y + 40, 8, 30);
+                    ctx.fillStyle = '#1b5e20'; // pine foliage triangles
+                    ctx.beginPath();
+                    ctx.moveTo(this.x + 16, this.y);
+                    ctx.lineTo(this.x - 14, this.y + 40);
+                    ctx.lineTo(this.x + 46, this.y + 40);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'bush') {
+                    ctx.fillStyle = '#2e7d32';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 16, 0, Math.PI * 2);
+                    ctx.arc(this.x + 16, this.y - 8, 20, 0, Math.PI * 2);
+                    ctx.arc(this.x + 32, this.y, 16, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // 4. WORLD GENERATION & LEVEL SETUP
+        // ==========================================
+        let player;
+        let platforms = [];
+        let checkpoints = [];
+        let coins = [];
+        let obstacles = []; // Spikes, hazards
+        let enemies = [];
+        let scenery = [];
+        let miniBoss = null;
+
+        function buildLevel() {
+            platforms = [];
+            checkpoints = [];
+            coins = [];
+            obstacles = [];
+            enemies = [];
+            scenery = [];
+            state.activeCheckpoints = {};
+
+            // A. SCENERY BACKGROUND
+            for (let x = 100; x < LEVEL_WIDTH; x += 400) {
+                scenery.push(new Scenery(x, 100 + Math.random() * 80, 'cloud'));
+                scenery.push(new Scenery(x + 200, 370, 'tree'));
+                scenery.push(new Scenery(x + 80, 410, 'bush'));
+            }
+
+            // B. GROUND PLATFORMS (With intentionally designed pits for educational challenge)
+            const groundSegments = [
+                { start: 0, end: 1200 },
+                { start: 1350, end: 2400 },
+                { start: 2550, end: 3800 },
+                { start: 3950, end: LEVEL_WIDTH }
+            ];
+
+            groundSegments.forEach(seg => {
+                platforms.push(new Platform(seg.start, 440, seg.end - seg.start, 100, 'ground'));
+            });
+
+            // C. PIPES, FLOATING PLATFORMS & BREAKABLE BRICKS
+            // Level Section 1 (0 to 1000)
+            platforms.push(new Platform(400, 320, 100, 120, 'pipe'));
+            platforms.push(new Platform(600, 300, 40, 40, 'brick'));
+            platforms.push(new Platform(640, 300, 40, 40, 'brick'));
+            platforms.push(new Platform(680, 300, 40, 40, 'brick'));
+
+            // Level Section 2 (1000 to 2000)
+            platforms.push(new Platform(1100, 240, 140, 30, 'moving', { rangeX: 120, speed: 1.5 })); // Moving Plat over pit 1
+            platforms.push(new Platform(1400, 320, 100, 120, 'pipe'));
+            // Bridge of brick blocks
+            for (let b = 0; b < 6; b++) {
+                platforms.push(new Platform(1600 + b * 40, 240, 40, 40, 'brick'));
+            }
+
+            // Level Section 3 (2000 to 3000)
+            platforms.push(new Platform(2350, 300, 100, 30, 'falling')); // Falling Plat over pit 2
+            platforms.push(new Platform(2480, 260, 100, 30, 'falling')); // Falling Plat over pit 2 (Double jumps!)
+            platforms.push(new Platform(2700, 320, 100, 120, 'pipe'));
+            platforms.push(new Platform(2900, 280, 150, 30, 'moving', { rangeY: 100, speed: 1.2 })); // Moving up/down Plat
+
+            // Level Section 4 (3000 to 4500) - Difficult section
+            platforms.push(new Platform(3250, 340, 100, 100, 'pipe'));
+            for (let b = 0; b < 4; b++) {
+                platforms.push(new Platform(3500 + b * 80, 220 - b * 20, 40, 40, 'brick'));
+            }
+            // Platforms over pit 3
+            platforms.push(new Platform(3830, 250, 120, 30, 'moving', { rangeX: 100, speed: 2 }));
+
+            // Boss arena (4500 to 5200)
+            platforms.push(new Platform(4500, 320, 100, 120, 'pipe'));
+
+            // D. QUIZ CHECKPOINTS (Spaced strategically after platform challenges)
+            checkpoints.push(new Checkpoint(1, 500, 370, 0));  // Quiz 1 (On the ground after first Pipe)
+            checkpoints.push(new Checkpoint(2, 950, 370, 1));  // Quiz 2 (End of first land segment)
+            checkpoints.push(new Checkpoint(3, 1500, 250, 2)); // Quiz 3 (In section 2, on top of Pipe)
+            checkpoints.push(new Checkpoint(4, 2100, 370, 3)); // Quiz 4 (Before the falling platforms)
+            checkpoints.push(new Checkpoint(5, 3100, 370, 4)); // Quiz 5 (Safe zone after vertical moving block)
+            checkpoints.push(new Checkpoint(6, 4300, 370, 5)); // Quiz 6 (Before entering the Mini Boss arena)
+
+            // E. COINS (Sown across the level, rewarding jumps)
+            const coinPositions = [
+                // Sec 1
+                {x: 430, y: 250}, {x: 600, y: 250}, {x: 640, y: 250}, {x: 680, y: 250}, {x: 800, y: 380},
+                // Sec 2
+                {x: 1430, y: 250}, {x: 1640, y: 180}, {x: 1720, y: 180}, {x: 1800, y: 180}, {x: 1950, y: 380},
+                // Sec 3
+                {x: 2380, y: 220}, {x: 2510, y: 180}, {x: 2730, y: 250}, {x: 2950, y: 150},
+                // Sec 4
+                {x: 3500, y: 170}, {x: 3580, y: 150}, {x: 3660, y: 130}, {x: 3880, y: 180}, {x: 4100, y: 380}
+            ];
+            coinPositions.forEach(pos => {
+                coins.push(new Coin(pos.x, pos.y));
+            });
+
+            // F. ENEMIES (6-8 distinct types distributed strategically)
+            enemies.push(new Enemy(750, 400, 'walking'));
+            enemies.push(new Enemy(1550, 400, 'patrol'));
+            enemies.push(new Enemy(1800, 200, 'jumping')); // On top of the long brick bridge
+            enemies.push(new Enemy(2200, 400, 'flying'));
+            enemies.push(new Enemy(2850, 400, 'walking'));
+            enemies.push(new Enemy(3400, 400, 'jumping'));
+            enemies.push(new Enemy(3700, 400, 'flying'));
+            enemies.push(new Enemy(4200, 400, 'patrol'));
+
+            // G. THE MINI BOSS
+            miniBoss = new MiniBoss(4800, 370);
+
+            // Save elements in state
+            state.isMiniBossDefeated = false;
+        }
+
+        // ==========================================
+        // 5. PHYSICS & COLLISION CALCULATIONS
+        // ==========================================
+        function detectCollisions() {
+            // Player vs Platforms (Solid grounds, pipes, bricks, moving platforms)
+            player.isGrounded = false;
+
+            platforms.forEach(plat => {
+                plat.update();
+
+                // Compute bounding overlap
+                let overlapX = Math.min(player.x + player.width, plat.x + plat.width) - Math.max(player.x, plat.x);
+                let overlapY = Math.min(player.y + player.height, plat.y + plat.height) - Math.max(player.y, plat.y);
+
+                if (overlapX > 0 && overlapY > 0) {
+                    if (overlapX < overlapY) {
+                        // Left/Right Collision
+                        if (player.x + player.width / 2 < plat.x + plat.width / 2) {
+                            player.x -= overlapX;
+                        } else {
+                            player.x += overlapX;
+                        }
+                        player.vx = 0;
+                    } else {
+                        // Up/Down Collision
+                        if (player.y + player.height / 2 < plat.y + plat.height / 2) {
+                            player.y -= overlapY;
+                            player.vy = 0;
+                            player.isGrounded = true;
+
+                            // Handle specific interactive platforms
+                            if (plat.type === 'falling' && plat.shakeTimer === 0 && !plat.hasFallen) {
+                                plat.shakeTimer = 45; // Starts shaking, falls in 45 frames (0.75s)
+                            }
+                            if (plat.type === 'moving') {
+                                // Carriage passenger movement along X/Y
+                                if (plat.rangeX > 0) player.x += plat.speed * plat.direction;
+                                if (plat.rangeY > 0) player.y += plat.speed * plat.direction;
+                            }
+                        } else {
+                            // Head hitting from below
+                            player.y += overlapY;
+                            player.vy = 0;
+                            if (plat.type === 'brick') {
+                                playSoundEffect('stomp');
+                                // Bump animation
+                                plat.y -= 8;
+                                setTimeout(() => plat.y = plat.originalY, 80);
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Enemies collision & physics
+            enemies.forEach(enemy => {
+                enemy.update();
+
+                // Enemy ground collision with platforms
+                if (enemy.type !== 'flying' && !enemy.isDefeated) {
+                    enemy.isGrounded = false;
+                    platforms.forEach(plat => {
+                        let eOverlapX = Math.min(enemy.x + enemy.width, plat.x + plat.width) - Math.max(enemy.x, plat.x);
+                        let eOverlapY = Math.min(enemy.y + enemy.height, plat.y + plat.height) - Math.max(enemy.y, plat.y);
+
+                        if (eOverlapX > 0 && eOverlapY > 0 && eOverlapX > eOverlapY) {
+                            if (enemy.y + enemy.height / 2 < plat.y + plat.height / 2) {
+                                enemy.y -= eOverlapY;
+                                enemy.vy = 0;
+                                enemy.isGrounded = true;
+                            }
+                        }
+                    });
+                }
+
+                // Player vs Enemy Collisions
+                if (!enemy.isDefeated) {
+                    let pOverlapX = Math.min(player.x + player.width, enemy.x + enemy.width) - Math.max(player.x, enemy.x);
+                    let pOverlapY = Math.min(player.y + player.height, enemy.y + enemy.height) - Math.max(player.y, enemy.y);
+
+                    if (pOverlapX > 10 && pOverlapY > 10) {
+                        // Check stomp: Player falls onto head of the enemy
+                        if (player.vy > 0.5 && player.y + player.height - player.vy <= enemy.y + 12) {
+                            enemy.isDefeated = true;
+                            player.vy = -10; // Bounce up
+                            state.score += 100;
+                            playSoundEffect('stomp');
+                            updateHUD();
+                        } else {
+                            // Hit by enemy
+                            player.takeDamage();
+                        }
+                    }
+                }
+            });
+
+            // Mini Boss collision & physics
+            if (miniBoss) {
+                miniBoss.update();
+
+                // Ground platforms collision
+                miniBoss.isGrounded = false;
+                platforms.forEach(plat => {
+                    let bOverlapX = Math.min(miniBoss.x + miniBoss.width, plat.x + plat.width) - Math.max(miniBoss.x, plat.x);
+                    let bOverlapY = Math.min(miniBoss.y + miniBoss.height, plat.y + plat.height) - Math.max(miniBoss.y, plat.y);
+
+                    if (bOverlapX > 0 && bOverlapY > 0 && bOverlapX > bOverlapY) {
+                        if (miniBoss.y + miniBoss.height / 2 < plat.y + plat.height / 2) {
+                            miniBoss.y -= bOverlapY;
+                            miniBoss.vy = 0;
+                            miniBoss.isGrounded = true;
+                        }
+                    }
+                });
+
+                // Player vs Mini Boss
+                if (!miniBoss.isDefeated) {
+                    let pbOverlapX = Math.min(player.x + player.width, miniBoss.x + miniBoss.width) - Math.max(player.x, miniBoss.x);
+                    let pbOverlapY = Math.min(player.y + player.height, miniBoss.y + miniBoss.height) - Math.max(player.y, miniBoss.y);
+
+                    if (pbOverlapX > 12 && pbOverlapY > 12) {
+                        // Stomp on boss head
+                        if (player.vy > 0.5 && player.y + player.height - player.vy <= miniBoss.y + 15) {
+                            miniBoss.takeDamage();
+                            player.vy = -12; // High bounce
+                            state.score += 200;
+                            updateHUD();
+                        } else {
+                            player.takeDamage();
+                        }
+                    }
+                }
+            }
+
+            // Coin collection
+            coins.forEach(coin => {
+                if (!coin.isCollected) {
+                    let cOverlapX = Math.min(player.x + player.width, coin.x + coin.width) - Math.max(player.x, coin.x);
+                    let cOverlapY = Math.min(player.y + player.height, coin.y + coin.height) - Math.max(player.y, coin.y);
+
+                    if (cOverlapX > 0 && cOverlapY > 0) {
+                        coin.isCollected = true;
+                        state.coins++;
+                        state.score += 50;
+                        playSoundEffect('coin');
+
+                        // 20 coins reward extra life
+                        if (state.coins % 20 === 0) {
+                            if (state.lives < 5) {
+                                state.lives++;
+                                playSoundEffect('checkpoint');
+                            }
+                        }
+                        updateHUD();
+                    }
+                }
+            });
+
+            // Reaching Quiz Checkpoint Flags
+            checkpoints.forEach(cp => {
+                let cpOverlapX = Math.min(player.x + player.width, cp.x + cp.width) - Math.max(player.x, cp.x);
+                let cpOverlapY = Math.min(player.y + player.height, cp.y + cp.height) - Math.max(player.y, cp.y);
+
+                if (cpOverlapX > 0 && cpOverlapY > 0) {
+                    // Update checkpoint spawn location in case we die
+                    state.checkpointX = cp.x;
+
+                    // If not yet solved, pause and open Arabic Quiz
+                    if (!state.activeCheckpoints[cp.id]) {
+                        state.lastActiveCheckpointId = cp.id;
+                        triggerQuiz(cp.quizIndex);
+                    }
+                }
+            });
+
+            // Finish flag checkpoint (At x = 5250)
+            const finishFlagX = 5250;
+            if (player.x >= finishFlagX - 30) {
+                // Must solve all 6 quizzes first, and defeat Mini Boss
+                if (state.questionsSolved < 6) {
+                    // Slow down player and show alert
+                    player.x = finishFlagX - 50;
+                    showInGameAlert("يجب الإجابة عن جميع الأسئلة الستة أولاً للعبور!");
+                } else if (!state.isMiniBossDefeated) {
+                    player.x = finishFlagX - 50;
+                    showInGameAlert("يجب هزيمة الوحش الصغير وتطهير الطريق أولاً!");
+                } else {
+                    // WINNER CELEBRATION!
+                    victoryGame();
+                }
+            }
+        }
+
+        // Beautiful on-screen notification alert (no browser popups!)
+        let alertTimer = 0;
+        let alertText = "";
+        function showInGameAlert(text) {
+            alertText = text;
+            alertTimer = 150; // Show for 2.5 seconds
+        }
+
+        function drawInGameAlert() {
+            if (alertTimer > 0) {
+                alertTimer--;
+                ctx.save();
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(GAME_WIDTH / 2 - 250, 40, 500, 50);
+                ctx.strokeStyle = '#e52521';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(GAME_WIDTH / 2 - 250, 40, 500, 50);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Amiri';
+                ctx.textAlign = 'center';
+                ctx.fillText(alertText, GAME_WIDTH / 2, 72);
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // 6. CAMERA SYSTEM & RENDERING
+        // ==========================================
+        function drawFinishFlag() {
+            // Draw finish gate flag at x = 5250
+            const fx = 5250;
+            const fy = 200;
+            ctx.save();
+            // Flag Pole
+            ctx.fillStyle = '#e5e7eb';
+            ctx.fillRect(fx, fy, 8, 240);
+            ctx.fillStyle = '#f5c542';
+            ctx.beginPath();
+            ctx.arc(fx + 4, fy, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Large Finish Castle Banner
+            ctx.fillStyle = '#e52521';
+            ctx.beginPath();
+            ctx.moveTo(fx + 8, fy + 20);
+            ctx.lineTo(fx + 80, fy + 45);
+            ctx.lineTo(fx + 8, fy + 70);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 15px Amiri';
+            ctx.fillText('النهاية', fx + 16, fy + 48);
+            ctx.restore();
+        }
+
+        function drawCastle() {
+            // Ending decorative castle
+            const cx = 5350;
+            const cy = 240;
+            ctx.save();
+            ctx.fillStyle = '#94a3b8';
+            // Main structure
+            ctx.fillRect(cx, cy, 140, 200);
+            // Battlement columns
+            ctx.fillRect(cx - 10, cy - 20, 30, 40);
+            ctx.fillRect(cx + 60, cy - 20, 30, 40);
+            ctx.fillRect(cx + 120, cy - 20, 30, 40);
+            // Door
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(cx + 50, cy + 120, 40, 80);
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+            // 1. Camera horizontal scrolling layout anchor
+            // Anchor player within center portion of viewport
+            cameraX = player.x - GAME_WIDTH / 3;
+            if (cameraX < 0) cameraX = 0;
+            if (cameraX > LEVEL_WIDTH - GAME_WIDTH) cameraX = LEVEL_WIDTH - GAME_WIDTH;
+
+            ctx.save();
+            ctx.translate(-cameraX, 0);
+
+            // A. Backdrops (parallax simulated easily)
+            scenery.forEach(item => item.draw());
+
+            // B. Interactive Items
+            platforms.forEach(plat => plat.draw());
+            checkpoints.forEach(cp => cp.draw());
+            coins.forEach(coin => coin.draw());
+            obstacles.forEach(obs => obs.draw());
+            enemies.forEach(enemy => enemy.draw());
+            if (miniBoss) miniBoss.draw();
+
+            // C. Finish Flag and Castle
+            drawFinishFlag();
+            drawCastle();
+
+            // D. Player Character
+            player.draw();
+
+            ctx.restore();
+
+            // 2. HUD Screen Alerts (Non-scrolled overlay)
+            drawInGameAlert();
+        }
+
+        // ==========================================
+        // 7. ARABIC QUIZ CHALLENGE MODULE
+        // ==========================================
+        function triggerQuiz(quizIdx) {
+            keys['ArrowRight'] = keys['d'] = keys['D'] = false;
+            keys['ArrowLeft'] = keys['a'] = keys['A'] = false;
+            touchState.left = touchState.right = touchState.jump = false;
+
+            state.isPaused = true;
+            state.currentQuestionIndex = quizIdx;
+            const quiz = QUESTIONS[quizIdx];
+
+            // Render details inside modal
+            document.getElementById('quiz-topic').innerHTML = quiz.topic;
+            document.getElementById('quiz-question').innerHTML = quiz.question;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            quiz.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-right text-xl font-bold p-4 rounded-xl border-2 border-yellow-500/50 bg-amber-950/40 hover:bg-yellow-500/30 transition-all focus:outline-none";
+                btn.innerHTML = `<span>${String.fromCharCode(1605 + idx)} .</span> ${opt}`; // م. ا. ر. ي (custom symbols inside options)
+                btn.onclick = () => checkQuizAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Reset feedback alert
+            const fdb = document.getElementById('quiz-feedback');
+            fdb.className = "mt-6 text-center text-xl font-bold py-3 rounded-xl hidden";
+            fdb.innerHTML = '';
+
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            const quiz = QUESTIONS[state.currentQuestionIndex];
+            const fdb = document.getElementById('quiz-feedback');
+            fdb.classList.remove('hidden');
+
+            if (selectedIdx === quiz.answer) {
+                // Correct answer!
+                playSoundEffect('correct');
+                fdb.className = "mt-6 text-center text-xl font-bold py-3 rounded-xl bg-green-600 text-white animate-bounce-short";
+                fdb.innerHTML = "✅ إجابة صحيحة وممتازة! أحسنت يا ذكي الصرف!";
+
+                state.score += 300;
+
+                // Set checkpoint solved
+                state.activeCheckpoints[state.lastActiveCheckpointId] = true;
+                
+                // Track questions progress
+                const solvedCount = Object.keys(state.activeCheckpoints).length;
+                state.questionsSolved = solvedCount;
+
+                updateHUD();
+
+                setTimeout(() => {
+                    document.getElementById('quiz-modal').classList.add('hidden');
+                    state.isPaused = false;
+                }, 1800);
+
+            } else {
+                // Wrong answer! Let player continue trying immediately
+                playSoundEffect('wrong');
+                fdb.className = "mt-6 text-center text-xl font-bold py-3 rounded-xl bg-red-600 text-white animate-pulse";
+                fdb.innerHTML = "❌ إجابة خاطئة! فكر مجدداً وحاول مرة أخرى.";
+            }
+        }
+
+        // ==========================================
+        // 8. DEVICE RESPONSIVENESS & INPUTS
+        // ==========================================
+        const touchState = { left: false, right: false, jump: false };
+
+        function setupControls() {
+            // Keyboard Listeners
+            window.addEventListener('keydown', e => {
+                keys[e.key] = true;
+            });
+            window.addEventListener('keyup', e => {
+                keys[e.key] = false;
+            });
+
+            // Prevent scroll on spacebar/arrows inside gameplay
+            window.addEventListener('keydown', e => {
+                if(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.code) > -1) {
+                    e.preventDefault();
+                }
+            }, {passive: false});
+
+            // Mobile virtual buttons support multi-touch accurately
+            const setupTouchBtn = (id, action) => {
+                const el = document.getElementById(id);
+                el.addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    initAudio();
+                    touchState[action] = true;
+                });
+                el.addEventListener('touchend', e => {
+                    e.preventDefault();
+                    touchState[action] = false;
+                });
+                el.addEventListener('touchcancel', e => {
+                    e.preventDefault();
+                    touchState[action] = false;
+                });
+            };
+
+            setupTouchBtn('btn-left', 'left');
+            setupTouchBtn('btn-right', 'right');
+            setupTouchBtn('btn-jump', 'jump');
+
+            // Responsive scale handler
+            window.addEventListener('resize', adaptLayout);
+            adaptLayout();
+        }
+
+        function adaptLayout() {
+            // Orientation verification
+            if (window.innerHeight > window.innerWidth && window.innerWidth < 768) {
+                document.getElementById('orientation-warning').classList.remove('hidden');
+            } else {
+                document.getElementById('orientation-warning').classList.add('hidden');
+            }
+
+            // Detect mobile display to show touch controls
+            const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            const controls = document.getElementById('touch-controls');
+            if (isTouchDevice) {
+                controls.classList.remove('hidden');
+                controls.classList.add('flex');
+            } else {
+                controls.classList.add('hidden');
+                controls.classList.remove('flex');
+            }
+
+            // Dynamic canvas scaling to fit window aspect ratio correctly
+            const container = document.getElementById('canvas-container');
+            const w = window.innerWidth - 20;
+            const h = window.innerHeight - (isTouchDevice ? 160 : 60);
+
+            const scale = Math.min(w / GAME_WIDTH, h / GAME_HEIGHT, 1);
+
+            canvas.style.width = `${GAME_WIDTH * scale}px`;
+            canvas.style.height = `${GAME_HEIGHT * scale}px`;
+        }
+
+        // ==========================================
+        // 9. GAME OVER & RESTART MODULES
+        // ==========================================
+        function startGame() {
+            initAudio();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('gameCanvas').classList.remove('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+
+            // Play background theme music
+            startMusic();
+
+            state = {
+                isPlaying: true,
+                isPaused: false,
+                score: 0,
+                coins: 0,
+                lives: 3,
+                questionsSolved: 0,
+                currentQuestionIndex: null,
+                checkpointX: 200,
+                lastActiveCheckpointId: null,
+                activeCheckpoints: {},
+                isMiniBossDefeated: false,
+            };
+
+            player = new Player();
+            buildLevel();
+            updateHUD();
+
+            // Run Main Game Loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateHUD() {
+            let hearts = "";
+            for (let i = 0; i < 5; i++) {
+                if (i < state.lives) hearts += "❤️";
+            }
+            document.getElementById('hud-lives').innerHTML = hearts;
+            document.getElementById('hud-coins').innerHTML = state.coins;
+            document.getElementById('hud-score').innerHTML = state.score;
+            document.getElementById('hud-questions').innerHTML = `${state.questionsSolved} / 6`;
+        }
+
+        function togglePause() {
+            state.isPaused = !state.isPaused;
+            const pauseScreen = document.getElementById('pause-screen');
+            if (state.isPaused) {
+                pauseScreen.classList.remove('hidden');
+                stopMusic();
+            } else {
+                pauseScreen.classList.add('hidden');
+                startMusic();
+            }
+        }
+
+        function gameOver() {
+            state.isPlaying = false;
+            stopMusic();
+            playSoundEffect('gameover');
+            document.getElementById('game-over-screen').classList.remove('hidden');
+        }
+
+        function victoryGame() {
+            state.isPlaying = false;
+            stopMusic();
+            playSoundEffect('victory');
+
+            document.getElementById('final-score').innerHTML = state.score;
+            document.getElementById('final-coins').innerHTML = state.coins;
+            document.getElementById('victory-screen').classList.remove('hidden');
+
+            // Render confetti
+            startVictoryConfetti();
+        }
+
+        function restartGame() {
+            document.getElementById('game-over-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            stopVictoryConfetti();
+            startGame();
+        }
+
+        // ==========================================
+        // 10. GAME LOOP
+        // ==========================================
+        function gameLoop() {
+            if (!state.isPlaying) return;
+
+            if (!state.isPaused) {
+                player.update();
+                detectCollisions();
+                render();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // 11. VICTORY CELEBRATION (CONFETTI / FIREWORKS CANVAS)
+        // ==========================================
+        let celebrationInterval = null;
+        function startVictoryConfetti() {
+            const vCanvas = document.getElementById('celebration-canvas');
+            const vCtx = vCanvas.getContext('2d');
+            vCanvas.width = window.innerWidth;
+            vCanvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#ffd700', '#ff2a2a', '#22c55e', '#00a2e8', '#ffffff'];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * vCanvas.width,
+                    y: Math.random() * vCanvas.height - vCanvas.height,
+                    vx: Math.random() * 4 - 2,
+                    vy: Math.random() * 5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 6 + 4
+                });
+            }
+
+            function drawConfetti() {
+                if (document.getElementById('victory-screen').classList.contains('hidden')) return;
+
+                vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+
+                particles.forEach(p => {
+                    vCtx.fillStyle = p.color;
+                    vCtx.fillRect(p.x, p.y, p.size, p.size);
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.y > vCanvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * vCanvas.width;
+                    }
+                });
+
+                requestAnimationFrame(drawConfetti);
+            }
+
+            requestAnimationFrame(drawConfetti);
+        }
+
+        function stopVictoryConfetti() {
+            const vCanvas = document.getElementById('celebration-canvas');
+            const vCtx = vCanvas.getContext('2d');
+            vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+        }
+
+        // Window load and trigger configuration
+        window.onload = function() {
+            setupControls();
+            // Display friendly sound alert
+            setTimeout(() => {
+                document.getElementById('audio-prompt').classList.remove('hidden');
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
